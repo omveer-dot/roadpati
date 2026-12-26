@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KON Banega Roadpati</title>
+<meta name="claude:search" content="An Indian TV-style quiz game with 15 levels up to a virtual 1 crore. Players answer against a 30-second clock and use five lifelines. Dark blue and gold studio look.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Mukta:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030617;--box:#0b1650;--gold:#ffc94a;--cy:#38e8ff;--tx:#f4f6ff;--ok:#12a85a;--no:#d61f45;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 20%,#172a85,var(--bg) 65%) fixed var(--bg);color:var(--tx);font:16px Mukta,sans-serif;min-height:100vh}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+main{max-width:920px;margin:auto;padding:16px;text-align:center}
+h1{font:800 clamp(2rem,8vw,4rem)/1.1 Cinzel,serif;color:var(--gold);text-shadow:0 0 30px #ffb300;margin:.3em 0}
+.orb{width:180px;height:180px;margin:24px auto;border-radius:50%;display:grid;place-items:center;position:relative;font:800 1.6rem Cinzel,serif;color:var(--gold)}
+.orb:before,.orb:after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--gold);border-bottom-color:var(--cy);animation:spin 4s linear infinite;box-shadow:0 0 30px #38e8ff66}
+.orb:after{inset:16px;animation:spin 2.5s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+button{font:700 1rem Mukta,sans-serif;color:var(--tx);background:var(--box);border:2px solid var(--gold);border-radius:40px;padding:11px 18px;cursor:pointer;transition:.25s}
+button:hover:enabled,button:focus-visible{box-shadow:0 0 22px var(--cy);outline:none}button:disabled{opacity:.35;cursor:default}
+.game{display:grid;grid-template-columns:1fr 200px;gap:14px}
+.life{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.life button{padding:6px 11px;font-size:.85rem}
+#clock{--p:100;--c:var(--cy);width:100px;height:100px;margin:14px auto;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#ffffff1a 0);display:grid;place-items:center;box-shadow:0 0 30px var(--c)}
+#clock b{width:80px;height:80px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:2rem}
+#clock.hot{animation:beat .5s infinite}@keyframes beat{50%{transform:scale(1.14)}}
+#q{border:2px solid var(--gold);background:linear-gradient(#14247a,#070d36);border-radius:50px;padding:22px;font-size:1.25rem;font-weight:700;margin-bottom:12px;animation:in .6s}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts button{text-align:left;animation:in .6s backwards}
+@keyframes in{from{opacity:0;transform:perspective(600px) rotateX(80deg)}}
+.opts .sel{background:#c47a00;transform:scale(1.04);box-shadow:0 0 30px var(--gold)}.opts .ok{background:var(--ok);animation:beat .4s 4;opacity:1}.opts .no{background:var(--no);opacity:1}.opts .gone{visibility:hidden}
+#msg{min-height:3em;margin:10px 0;font-size:1.15rem}
+ol{list-style:none;margin:0;padding:8px;border:1px solid #38e8ff55;border-radius:14px;display:flex;flex-direction:column-reverse;text-align:right;background:#05092299}
+li{padding:2px 10px;border-radius:20px}li.safe{color:var(--cy)}li.done{opacity:.45}li.now{background:var(--gold);color:#000;font-weight:700;box-shadow:0 0 20px var(--gold)}
+.shake{animation:sh .6s}@keyframes sh{20%,60%{transform:translateX(-16px)}40%,80%{transform:translateX(16px)}}
+.flash{position:fixed;inset:0;z-index:4;pointer-events:none;animation:fl 1.2s forwards}@keyframes fl{from{opacity:.75}to{opacity:0}}
+input,select{font:inherit;width:100%;padding:10px 14px;border-radius:30px;border:1px solid var(--cy);background:#07103d;color:var(--tx)}form{display:grid;gap:8px;max-width:420px;margin:auto}label input{width:auto}
+.beam{position:fixed;top:-10vh;left:10%;width:26vw;height:120vh;background:linear-gradient(#38e8ff55,transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);transform-origin:top;animation:sweep 6s ease-in-out infinite alternate;pointer-events:none;z-index:-1}.beam+.beam{left:65%;animation-delay:-3s}@keyframes sweep{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+body.suspense{background:#02030c}.suspense .beam{animation-duration:1s}.suspense .opts .sel{animation:beat .8s infinite}
+.crack{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;stroke:#fff;fill:none;animation:fl 2.8s ease-in forwards}
+.ring{position:fixed;left:50%;top:50%;width:80px;height:80px;margin:-40px;border:8px solid var(--no);border-radius:50%;z-index:6;pointer-events:none;animation:boom 1s ease-out forwards}@keyframes boom{to{transform:scale(20);opacity:0}}
+.black{position:fixed;inset:0;background:#000;z-index:3;pointer-events:none;animation:dark 2.8s forwards}@keyframes dark{40%{opacity:.75}to{opacity:0}}
+.show{position:fixed;inset:0;z-index:4;display:grid;place-content:center;gap:12px;padding:16px;text-align:center;background:radial-gradient(#3b1d8fee,#030617f5);overflow:hidden}
+.show:before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(#ffc94a33 0 10deg,transparent 0 20deg);animation:spin 8s linear infinite}.show b,.show span{position:relative;animation:pop .7s cubic-bezier(.2,2,.4,1) backwards}.show b{font:800 clamp(2rem,9vw,5rem)/1.1 Cinzel,serif;color:var(--gold);text-shadow:0 0 25px #ff9d00,0 0 60px #ff3d81}.show span{font-size:1.6rem;animation-delay:.4s}@keyframes pop{from{transform:scale(0) rotate(-25deg)}}
+@media(max-width:700px){.game{grid-template-columns:1fr}.opts{grid-template-columns:1fr}ol{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div class="beam"></div><div class="beam"></div><canvas id="fx"></canvas><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+// Format: question|correct|wrong|wrong|wrong
+const BANK=[[
+"What is the capital of India?|New Delhi|Mumbai|Kolkata|Chennai",
+"How many days are in a leap year?|366|365|364|360",
+"Which is the national bird of India?|Peacock|Parrot|Sparrow|Swan",
+"Which planet is called the Red Planet?|Mars|Venus|Jupiter|Saturn",
+"What is H2O commonly called?|Water|Salt|Oxygen|Hydrogen",
+"How many players of one team are on a cricket field?|11|9|10|12",
+"Which colour is at the top of the Indian flag?|Saffron|Green|White|Blue"],[
+"Who wrote India’s national anthem?|Rabindranath Tagore|Bankim Chandra Chatterjee|Premchand|Sarojini Naidu",
+"Which is the longest river flowing within India?|Ganga|Yamuna|Narmada|Krishna",
+"In which year did India become a republic?|1950|1947|1949|1952",
+"What is the chemical symbol for gold?|Au|Ag|Gd|Go",
+"Which gas do plants absorb for photosynthesis?|Carbon dioxide|Oxygen|Nitrogen|Helium",
+"Who was the first Indian to travel to space?|Rakesh Sharma|Kalpana Chawla|Sunita Williams|Vikram Sarabhai",
+"What does CPU stand for?|Central Processing Unit|Computer Personal Unit|Central Program Utility|Control Power Unit"],[
+"Which Article of the Constitution abolishes untouchability?|Article 17|Article 14|Article 19|Article 21",
+"Who founded the Maurya Empire?|Chandragupta Maurya|Ashoka|Bindusara|Samudragupta",
+"In which year was the Battle of Plassey fought?|1757|1764|1857|1761",
+"Which is the smallest prime number above 100?|101|103|107|109",
+"Who was the first woman President of India?|Pratibha Patil|Indira Gandhi|Sarojini Naidu|Droupadi Murmu",
+"Which is the deepest ocean trench?|Mariana Trench|Tonga Trench|Java Trench|Puerto Rico Trench",
+"Who wrote the Arthashastra?|Kautilya|Kalidasa|Banabhatta|Megasthenes"]];
+const q=s=>s.split(';');
+const BANKS={'General knowledge':BANK,Science:[q("At sea level, water boils at how many °C?|100|90|80|120;Which organ pumps blood?|Heart|Liver|Lungs|Kidney;Which gas must humans breathe in to live?|Oxygen|Helium|Neon|Methane;Which star is closest to Earth?|Sun|Sirius|Polaris|Vega;How many legs does a spider have?|8|6|10|4;Which force pulls objects towards Earth?|Gravity|Friction|Magnetism|Tension"),q("What is the SI unit of force?|Newton|Joule|Watt|Pascal;Which is called the powerhouse of the cell?|Mitochondria|Nucleus|Ribosome|Vacuole;What is the chemical symbol of sodium?|Na|So|Sd|S;Which vitamin does skin make in sunlight?|Vitamin D|Vitamin A|Vitamin C|Vitamin K;Which is the hardest natural substance?|Diamond|Quartz|Iron|Granite;Which is the largest organ of the human body?|Skin|Liver|Brain|Lungs"),q("Who discovered penicillin?|Alexander Fleming|Louis Pasteur|Edward Jenner|Joseph Lister;What is the atomic number of carbon?|6|8|12|14;Which particle has no electric charge?|Neutron|Proton|Electron|Positron;What is the SI unit of electrical resistance?|Ohm|Volt|Ampere|Tesla;Which gas is most abundant in Earth’s atmosphere?|Nitrogen|Oxygen|Argon|Carbon dioxide;Who proposed general relativity?|Albert Einstein|Isaac Newton|Niels Bohr|Max Planck")],Sports:[q("Checkmate is a term from which game?|Chess|Carrom|Ludo|Tennis;Which sport uses a shuttlecock?|Badminton|Tennis|Squash|Hockey;How many legal balls are in a cricket over?|6|5|8|4;How many rings are on the Olympic flag?|5|4|6|7;How many players of one football team start a match?|11|9|10|12;Which sport is played at Wimbledon?|Tennis|Golf|Cricket|Polo"),q("In which year did India first win the Cricket World Cup?|1983|1975|1987|2011;Neeraj Chopra is famous for which event?|Javelin throw|Shot put|Discus throw|Long jump;Major Dhyan Chand is a legend of which sport?|Hockey|Football|Cricket|Wrestling;P. V. Sindhu plays which sport?|Badminton|Tennis|Table tennis|Squash;What is the playing surface at Wimbledon?|Grass|Clay|Carpet|Concrete;How many players per team are on a standard kabaddi court?|7|6|9|11"),q("Who won India’s first individual Olympic gold?|Abhinav Bindra|Neeraj Chopra|Leander Paes|Sushil Kumar;Which city hosted the 1896 Olympics?|Athens|Paris|London|Rome;What is the official marathon distance?|42.195 km|40 km|45 km|41.5 km;Which country hosted the first FIFA World Cup?|Uruguay|Brazil|Italy|France;Who was India’s first chess grandmaster?|Viswanathan Anand|Koneru Humpy|Pentala Harikrishna|Dibyendu Barua;K. D. Jadhav won a 1952 Olympic medal in which sport?|Wrestling|Boxing|Shooting|Weightlifting")]};
+let player,cat,info;
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbw5apJY5sRFDvINCPv2Gn4Fl3GTU5eIKTM_9H1_ZY6n3fuKsGkpuSw_EOisc1DIqQgATQ/exec';
+const PRIZE=['1,000','2,000','3,000','5,000','10,000','20,000','40,000','80,000','1,60,000','3,20,000','6,40,000','12,50,000','25,00,000','50,00,000','1,00,00,000'];
+const LIFE=['50:50','Audience','Friend','Expert','Switch'];
+let pool,lvl,cur,sel,locked,end,tick,used,sound=true,ac,last;
+const seq=(a,gap,d,t)=>a.forEach((f,i)=>setTimeout(()=>beep(f,d,t),i*gap));
+function royal(){beep(120,.5,'sine',45);seq([262,330,392,523],130,.35,'sawtooth')}
+function space(){beep(200,.45,'sawtooth',1800);setTimeout(()=>seq([1568,2093],120,.25),350)}
+function desi(){[0,160,320,400,560].forEach(w=>setTimeout(()=>beep(220,.18,'sine',90),w));seq([2637,3136,2637,3520,3136,4186],90,.08,'triangle')}
+function beep(f,d=.15,t='sine',to){if(!sound)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,ac.currentTime);if(to)o.frequency.exponentialRampToValueAtTime(to,ac.currentTime+d);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+const cv=$('#fx'),c=cv.getContext('2d');let P=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();onresize=size;
+function burst(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=3+Math.random()*11;P.push({x:cv.width/2,y:cv.height/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,r:3+Math.random()*7,l:110})}}
+(function draw(){c.clearRect(0,0,cv.width,cv.height);if(Math.random()<.2)P.push({x:Math.random()*cv.width,y:cv.height,vx:0,vy:-1,r:2,l:200,f:1});P=P.filter(p=>--p.l>0);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(!p.f)p.vy+=.25;c.globalAlpha=Math.min(1,p.l/60);c.fillStyle=p.c||'#ffc94a';c.beginPath();c.ellipse(p.x,p.y,p.r*(p.f?1:Math.abs(Math.cos(p.l/6))),p.r,0,0,7);c.fill()}requestAnimationFrame(draw)})();
+function flash(col){const d=document.createElement('div');d.className='flash';d.style.background=col;document.body.append(d);setTimeout(()=>d.remove(),1300)}
+function register(){player=$('#nm').value.trim();cat=$('#ct').value;const f=document.forms[0];info={age:f[1].value,mobile:f[2].value,email:f[3].value};start();return false}
+function age(v){const p=$('#par');p.parentNode.hidden=!(v&&v<18);p.required=!!(v&&v<18)}
+function home(){clearInterval(tick);app.innerHTML=`<h1>KON Banega Roadpati</h1><p>Dimag lagao, crorepati ban jao!</p><div class="orb">₹1 Crore</div><p>15 questions, 30 seconds each, 5 lifelines. Safe levels at ₹10,000 and ₹3,20,000. All money is virtual; no cash is paid.</p><form onsubmit="return register()"><input id="nm" required pattern=".*[^ ].*" placeholder="Full name" aria-label="Full name"><input type="number" min="5" max="110" required placeholder="Age" aria-label="Age" oninput="age(+this.value)"><input type="tel" required pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" aria-label="Mobile number"><input type="email" required placeholder="Email" aria-label="Email"><select id="ct" aria-label="Category">${Object.keys(BANKS).map(k=>`<option>${k}</option>`).join('')}</select><label hidden><input type="checkbox" id="par"> My parent allows me to play</label><label><input type="checkbox" required> I agree that my details and result are saved by the quiz owner and emailed to me</label><button>Start your game</button></form><br><button onclick="sound=!sound;this.textContent='Sound: '+(sound?'on':'off')">Sound: ${sound?'on':'off'}</button>`}
+function start(){royal();pool=BANKS[cat].map(t=>mix(t));lvl=0;used={};app.innerHTML=`<div class="game"><section><div class="life">${LIFE.map((n,i)=>`<button id="l${i}" onclick="life(${i})">${n}</button>`).join('')}</div><div id="clock"><b></b></div><div id="q"></div><div class="opts" id="o"></div><div id="msg" aria-live="polite"></div><button id="quit" onclick="quit(this)">Quit with winnings</button></section><ol>${PRIZE.map((p,i)=>`<li class="${i==4||i==9?'safe':''}">${i+1}. ₹${p}</li>`).join('')}</ol></div>`;intro()}
+function ask(){const b=$('#quit');b.disabled=false;delete b.dataset.sure;b.textContent='Quit with winnings';const r=pool[Math.floor(lvl/5)].pop().split('|');cur={q:r[0],a:r[1],o:mix(r.slice(1))};sel=null;locked=false;
+$('#q').textContent=cur.q;$('#o').innerHTML=cur.o.map((t,i)=>`<button style="animation-delay:${.2+i*.15}s" onclick="pick(${i})">${'ABCD'[i]}. ${t}</button>`).join('');
+$('#msg').textContent='';document.querySelectorAll('li').forEach((l,i)=>l.className=(i==4||i==9?'safe ':'')+(i<lvl?'done':i==lvl?'now':''));
+end=Date.now()+30000;last=31;clearInterval(tick);tick=setInterval(clock,100);clock()}
+function clock(){const ms=Math.max(0,end-Date.now()),s=Math.ceil(ms/1000),k=$('#clock');k.style.setProperty('--p',ms/300);k.style.setProperty('--c',s>15?'var(--cy)':s>5?'var(--gold)':'var(--no)');k.classList.toggle('hot',s<=5);k.firstChild.textContent=s;if(s!=last){last=s;if(s)beep(s<=5?880:1400,s<=5?.15:.04,'square')}if(!ms){locked=true;reveal(false,'Time is up!')}}
+function quit(b){if(locked)return;if(b.dataset.sure){locked=true;clearInterval(tick);finish('You quit the game',lvl?PRIZE[lvl-1]:'0')}else{b.dataset.sure=1;b.textContent='Tap again to quit'}}
+function heart(){beep(60,.15);setTimeout(()=>beep(50,.2),180)}
+function rain(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++)P.push({x:Math.random()*cv.width,y:-Math.random()*cv.height,vx:0,vy:2+Math.random()*4,r:5+Math.random()*6,l:200})}
+function smash(){let d='';for(let i=0;i<14;i++){let x=500,y=500;d+='M500 500';for(let j=0;j<5;j++){const a=i*.45+(Math.random()-.5)*.6;x+=Math.cos(a)*130;y+=Math.sin(a)*130;d+=`L${x|0} ${y|0}`}}const w=document.createElement('div');w.innerHTML=`<div class="black"></div><div class="ring"></div><svg class="crack" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"><path stroke-width="3" d="${d}"/></svg>`;document.body.append(w);setTimeout(()=>w.remove(),2900)}
+function show(big,small,ms){const d=document.createElement('div');d.className='show';d.innerHTML=`<b>${big}</b><span>${small}</span>`;document.body.append(d);setTimeout(()=>d.remove(),ms)}
+function confetti(n){const i=P.length;burst(n);rain(n);P.slice(i).forEach(p=>p.c=`hsl(${Math.random()*360} 100% 62%)`)}
+function cheer(){show('CONGRATULATIONS!',`Sahi jawab! ₹${PRIZE[lvl-1]}`,3100);confetti(160);setTimeout(()=>seq([523,659,784,1047,784,1047,1319,1568],110,.4,'triangle'),300);if(sound&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance('Congratulations!'))}
+function intro(){locked=true;show('KON Banega<br>Roadpati','Taiyaar ho jao…',2800);confetti(120);setTimeout(()=>{royal();confetti(80)},900);setTimeout(()=>seq([784,988,1175,1568],90,.35,'square'),1900);setTimeout(ask,2800)}
+const btns=()=>[...$('#o').children];
+function pick(i){if(locked)return;sel=i;beep(300,.15,'sine',900);btns().forEach((b,j)=>b.classList.toggle('sel',i==j));$('#msg').innerHTML='Final answer? <button onclick="lock()">Lock it</button>'}
+function lock(){if(locked||sel==null)return;if(Date.now()>end)return clock();locked=true;clearInterval(tick);$('#msg').textContent='Locked. Computer ji, jawab batao…';document.body.classList.add('suspense');[0,650,1200,1650,2050].forEach(w=>setTimeout(heart,w));setTimeout(()=>reveal(cur.o[sel]==cur.a),2400)}
+function reveal(win,why){clearInterval(tick);document.body.classList.remove('suspense');$('#quit').disabled=true;if(!win)smash();else rain(lvl==14?400:60);btns().forEach((b,i)=>{b.disabled=true;if(cur.o[i]==cur.a)b.classList.add('ok');else if(i==sel)b.classList.add('no')});
+if(win){lvl++;burst(lvl%5?120:350);flash('radial-gradient(#ffd45c,#12a85a,transparent)');desi();cheer();$('#msg').textContent=`Correct answer! You have ₹${PRIZE[lvl-1]}`;setTimeout(lvl==15?()=>finish('You are a crorepati!',PRIZE[14]):ask,3300)}
+else{flash('#d61f45');app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),700);beep(900,1.2,'sawtooth',60);beep(90,1,'square',40);$('#msg').textContent=why||'Wrong answer. Game over!';setTimeout(()=>finish(why||'Game over',lvl>=10?PRIZE[9]:lvl>=5?PRIZE[4]:'0'),3000)}
+if(!win||lvl==15)document.querySelectorAll('.life button').forEach(b=>b.disabled=true)}
+function life(i){if(locked||used[i])return;used[i]=1;$('#l'+i).disabled=true;space();const right=cur.o.indexOf(cur.a),m=$('#msg'),open=btns().map((b,j)=>j).filter(j=>!btns()[j].classList.contains('gone'));
+if(i==0){mix([0,1,2,3].filter(j=>j!=right)).slice(0,2).forEach(j=>{btns()[j].classList.add('gone');if(sel==j)sel=null});m.textContent='Two wrong answers removed.'}
+if(i==1){const v=open.map(j=>Math.random()*20+(j==right?35:0)),t=v.reduce((a,b)=>a+b);m.textContent='Simulated audience poll: '+open.map((j,k)=>'ABCD'[j]+' '+Math.round(v[k]/t*100)+'%').join(', ')}
+if(i==2){const g=Math.random()<.8?right:open[Math.floor(Math.random()*open.length)];m.textContent=`Computer friend (simulated): “I think it’s ${'ABCD'[g]}, about ${60+Math.floor(Math.random()*30)}% sure.”`}
+if(i==3){m.textContent=cur.a.length>3?`Expert hint: the answer starts with “${cur.a.slice(0,2)}”.`:`Expert hint: the answer has ${cur.a.length} character(s).`}
+if(i==4){ask();$('#msg').textContent='New question loaded.'}}
+function finish(title,money){fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({name:player,...info,cat,correct:lvl,money,status:title})}).catch(()=>{});app.innerHTML=`<h1>${title}</h1><div class="orb">₹${money}</div><p>Correct answers: ${lvl} of 15<br>Lifelines used: ${Object.keys(used).map(i=>LIFE[i]).join(', ')||'none'}</p><button onclick="start()">Play again</button> <button onclick="home()">Home</button>`;const n=document.createElement('p');n.textContent=`Player: ${player} | Category: ${cat}`;$('h1').after(n);if(money!='0')burst(300);if(lvl==15)[0,700,1400,2100,2800].forEach(t=>setTimeout(()=>{burst(250);rain(150);flash('#ffc94a');t%1400?desi():royal()},t))}
+home();
+</script></body></html>
