@@ -40,7 +40,8 @@ body.suspense{background:#02030c}.suspense .beam{animation-duration:1s}.suspense
 .show:before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(#ffc94a33 0 10deg,transparent 0 20deg);animation:spin 8s linear infinite}.show b,.show span{position:relative;animation:pop .7s cubic-bezier(.2,2,.4,1) backwards}.show b{font:800 clamp(2rem,9vw,5rem)/1.1 Cinzel,serif;color:var(--gold);text-shadow:0 0 25px #ff9d00,0 0 60px #ff3d81}.show span{font-size:1.6rem;animation-delay:.4s}@keyframes pop{from{transform:scale(0) rotate(-25deg)}}
 @media(max-width:700px){.game{grid-template-columns:1fr}.opts{grid-template-columns:1fr}ol{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body><div class="beam"></div><div class="beam"></div><canvas id="fx"></canvas><main id="app"></main>
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#030617">
+</head><body><div class="beam"></div><div class="beam"></div><canvas id="fx"></canvas><main id="app"></main>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
@@ -116,4 +117,10 @@ if(i==3){m.textContent=cur.a.length>3?`Expert hint: the answer starts with “${
 if(i==4){ask();$('#msg').textContent='New question loaded.'}}
 function finish(title,money){fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({name:player,...info,cat,correct:lvl,money,status:title})}).catch(()=>{});app.innerHTML=`<h1>${title}</h1><div class="orb">₹${money}</div><p>Correct answers: ${lvl} of 15<br>Lifelines used: ${Object.keys(used).map(i=>LIFE[i]).join(', ')||'none'}</p><button onclick="start()">Play again</button> <button onclick="home()">Home</button>`;const n=document.createElement('p');n.textContent=`Player: ${player} | Category: ${cat}`;$('h1').after(n);if(money!='0')burst(300);if(lvl==15)[0,700,1400,2100,2800].forEach(t=>setTimeout(()=>{burst(250);rain(150);flash('#ffc94a');t%1400?desi():royal()},t))}
 home();
+</script><button id="inst" hidden style="position:fixed;right:12px;bottom:12px;z-index:7">⬇ Install app</button>
+<script>
+let ask_install;const ib=document.getElementById('inst');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask_install=e;ib.hidden=false});
+ib.onclick=async()=>{ib.hidden=true;ask_install.prompt();await ask_install.userChoice};
+addEventListener('appinstalled',()=>ib.hidden=true);
 </script></body></html>
