@@ -168,4 +168,14 @@ const oldReveal=reveal;reveal=(win,why)=>{oldReveal(win,why);thunder();if(win){b
 const oldLock=lock;lock=()=>{const was=locked;oldLock();if(!was&&locked)beep(60,2.4,'sawtooth',500)};
 let step=0;setInterval(()=>{if(sound&&ac&&!locked&&document.getElementById('clock')&&!document.querySelector('.show'))beep([110,110,131,98][step++%4],.3,'triangle')},500);
 </script>
+<div id="upd" hidden style="position:fixed;top:12px;left:12px;right:12px;z-index:30;max-width:420px;margin:auto;padding:12px;text-align:center;background:var(--box);border:2px solid var(--gold);border-radius:18px;box-shadow:0 0 30px var(--cy)">🚀 New update available! <button id="upb">Update now</button></div>
+<script>
+(async()=>{const page=location.pathname,box=document.getElementById('upd');
+const read=async(u,c)=>{const r=await fetch(u,{cache:c});if(!r.ok)throw 0;return r.text()};
+let base;try{base=await read(page,'force-cache')}catch(e){return}
+const check=async()=>{try{if(await read(page+'?t='+Date.now(),'no-store')!==base)box.hidden=false}catch(e){}};
+check();setInterval(check,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+document.getElementById('upb').onclick=async()=>{try{await read(page,'reload')}catch(e){}location.reload()};
+})();
+</script>
 </body></html>
