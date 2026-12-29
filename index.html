@@ -265,7 +265,7 @@ $('h1').before(el('div',av));
 const sh=el('button','📤 Share result');sh.onclick=()=>{const t=`${av} ${player} scored ${lvl} correct and ₹${money} (virtual) on KON Banega Roadpati! ${location.href.split('?')[0]}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(t))};app.append(sh);
 const box=el('details','');box.append(el('summary','Review your answers'));rlog.forEach(r=>box.append(el('p',`${r[0]} | You: ${r[2]} | Correct: ${r[1]}`)));app.append(box)};
 const journey0=journeyPage;journeyPage=()=>{journey0();app.querySelector('.tl').before(el('p','Badges: '+((load().badges||[]).join(', ')||'none yet')))};
-function policy(){app.innerHTML=`<h1>Privacy and Terms</h1><div style="text-align:left"><p><b>Free game. No real money. We never ask for OTP, password or payment.</b></p><p>We collect your name, age, mobile number, email, category and game result. They are saved in the quiz owner’s private Google Sheet to see who played. Your login and journey are also saved on this device.</p><p>To see or delete your data, message Omveer, who shared this quiz. Players under 18 need a parent’s permission.</p><p>Prizes, coins and badges are virtual and have no cash value. Lifeline polls and friend advice are simulated.</p></div><button onclick="home()">Home</button>`}
+function policy(){app.innerHTML=`<h1>Privacy and Terms</h1><div style="text-align:left"><p><b>Free game. No real money. We never ask for OTP, password or payment.</b></p><p>We collect your name, age, mobile number, email, category and game result, plus any star rating and feedback you send. They are saved in the quiz owner’s private Google Sheet to see who played. Your login and journey are also saved on this device.</p><p>To see or delete your data, message Omveer, who shared this quiz. Players under 18 need a parent’s permission.</p><p>Prizes, coins and badges are virtual and have no cash value. Lifeline polls and friend advice are simulated.</p></div><button onclick="home()">Home</button>`}
 const home0=home;home=()=>{home0();const box=el('p','');
 const pickers=[[['Classic','Speed','Survival','Daily','Practice'],mode,v=>mode=v,'Game mode'],[['😎','🦁','👑','🚀','🐯','🎓'],av,v=>{av=v;try{localStorage.setItem('avatar',v)}catch(e){}},'Avatar']];
 for(const [list,now,set,label] of pickers){const sl=el('select','');sl.setAttribute('aria-label',label);list.forEach(o=>sl.append(el('option',o)));sl.value=now;sl.onchange=()=>set(sl.value);sl.style.margin='4px';sl.style.maxWidth='200px';box.append(sl)}
@@ -293,9 +293,9 @@ addEventListener('pointermove',e=>{const b=document.getElementById('q');if(b&&!c
 home();
 </script>
 <script>
-(()=>{const V='phasecard';try{if(localStorage.getItem('whatsnew')==V)return}catch(e){}
+(()=>{const V='ratings';try{if(localStorage.getItem('whatsnew')==V)return}catch(e){}
 const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:15;display:flex;padding:16px;background:#000c;overflow:auto';
-d.innerHTML=`<div style="margin:auto;max-width:420px;background:var(--box);border:2px solid var(--gold);border-radius:22px;padding:18px;text-align:left"><h2 style="color:var(--gold);text-align:center">🎉 What’s New</h2><ul><li>Clear time rules before each phase</li><li>हिंदी में अब सभी categories</li><li>5 new themes, a contestant lobby and a new question stage</li><li>Many new questions and categories, with no repeats</li><li>New timing: 30, 45, 60 seconds and an untimed jackpot</li><li>हिंदी and English, with our new host Road Raja</li><li>Money tree up to ₹7 crore (virtual) with jackpot questions</li><li>Talking host and suspense reveal</li><li>Speed, Survival, Daily and Practice modes</li><li>Double Chance and Freeze Timer lifelines</li><li>Daily Spin, My Journey, badges and avatars</li><li>Answer review, result sharing and volume control</li><li>3 themes, new logo and bigger animations</li></ul><p style="text-align:center"><button>Let’s play!</button></p></div>`;
+d.innerHTML=`<div style="margin:auto;max-width:420px;background:var(--box);border:2px solid var(--gold);border-radius:22px;padding:18px;text-align:left"><h2 style="color:var(--gold);text-align:center">🎉 What’s New</h2><ul><li>⭐ Rate the game and send feedback</li><li>Clear time rules before each phase</li><li>हिंदी में अब सभी categories</li><li>5 new themes, a contestant lobby and a new question stage</li><li>Many new questions and categories, with no repeats</li><li>New timing: 30, 45, 60 seconds and an untimed jackpot</li><li>हिंदी and English, with our new host Road Raja</li><li>Money tree up to ₹7 crore (virtual) with jackpot questions</li><li>Talking host and suspense reveal</li><li>Speed, Survival, Daily and Practice modes</li><li>Double Chance and Freeze Timer lifelines</li><li>Daily Spin, My Journey, badges and avatars</li><li>Answer review, result sharing and volume control</li><li>3 themes, new logo and bigger animations</li></ul><p style="text-align:center"><button>Let’s play!</button></p></div>`;
 d.querySelector('button').onclick=()=>{try{localStorage.setItem('whatsnew',V)}catch(e){}d.remove()};document.body.append(d)})();
 </script>
 <script>
@@ -390,5 +390,25 @@ return hi?[`सवाल ${p[0]}`,`आपको हर सवाल के ल�
 const askP=ask;ask=()=>{const c=!told[lvl]&&phaseCard();if(!c)return askP();told[lvl]=1;locked=true;clearInterval(tick);
 show('⏱ '+c[0],c[1],3500);space();say(c[0].replace('–',lang=='hi'?' से ':' to ')+'. '+c[1]);if(lvl)clip('phase');setTimeout(askP,3500)};
 home();
+</script>
+<button id="ratebadge" style="position:fixed;right:6px;top:calc(8px + env(safe-area-inset-top,0px));z-index:7;padding:6px 12px">⭐ Rate us</button>
+<script>
+const badge=document.getElementById('ratebadge');
+function showAvg(r){if(r&&r.count>0)badge.textContent=`⭐ ${(+r.avg).toFixed(1)} (${+r.count})`}
+function getAvg(){fetch(SCRIPT_URL,{cache:'no-store'}).then(r=>r.json()).then(r=>{showAvg(r);try{localStorage.setItem('avg',JSON.stringify(r))}catch(e){}}).catch(()=>{})}
+try{showAvg(JSON.parse(localStorage.getItem('avg')))}catch(e){}getAvg();
+function deviceId(){let i;try{i=localStorage.getItem('rid')}catch(e){}if(!i){i='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('rid',i)}catch(e){}}return i}
+function rateBox(){if(document.getElementById('ratebox'))return;const hi=lang=='hi',d=el('div','');d.id='ratebox';d.style.cssText='position:fixed;inset:0;z-index:14;display:flex;padding:16px;background:#000c;overflow:auto';
+const b=el('div','');b.style.cssText='margin:auto;width:100%;max-width:380px;background:var(--box);border:2px solid var(--gold);border-radius:22px;padding:18px;text-align:center';
+let n=0;const row=el('div',''),msg=el('p','');
+const stars=[1,2,3,4,5].map(i=>{const x=el('button','☆');x.style.cssText='font-size:1.8rem;padding:4px 9px;margin:2px';x.setAttribute('aria-label',i+' star');x.onclick=()=>{n=i;stars.forEach((y,j)=>y.textContent=j<n?'★':'☆')};row.append(x);return x});
+const t=el('textarea','');t.maxLength=300;t.rows=3;t.placeholder=hi?'आपका सुझाव (वैकल्पिक)':'Your feedback (optional)';t.style.cssText='width:100%;margin:10px 0;padding:10px;border-radius:14px;font:inherit;background:#07103d;color:#fff';
+const send=el('button',hi?'भेजें':'Submit'),close=el('button',hi?'बंद करें':'Close');close.onclick=()=>d.remove();
+send.onclick=()=>{if(!n){msg.textContent=hi?'पहले स्टार चुनें':'Please choose your stars first.';return}send.disabled=true;
+fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({type:'rating',id:deviceId(),name:(savedPlayer()||[])[0]||'',stars:n,feedback:t.value})}).then(()=>{msg.textContent=hi?'धन्यवाद! 🙏':'Thank you! 🙏';setTimeout(getAvg,3000);setTimeout(()=>d.remove(),1800)}).catch(()=>{send.disabled=false;msg.textContent=hi?'इंटरनेट जाँचें':'Could not send. Check your internet.'})};
+b.append(el('h2',hi?'गेम को रेटिंग दें':'Rate this game'),row,t,send,' ',close,msg);d.append(b);document.body.append(d)}
+badge.onclick=rateBox;
+setInterval(()=>badge.hidden=!!document.getElementById('clock'),500);
+const finishR=finish;finish=(t,m)=>{finishR(t,m);const b=el('button','⭐ Rate the game');b.onclick=rateBox;app.append(' ',b)};
 </script>
 </body></html>
